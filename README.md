@@ -126,6 +126,39 @@ for await (const row of client.runQueryTemplate(
 }
 ```
 
+## Security
+
+### Signature verification proves consistency, not authenticity
+
+A successful `hasValidSignature()` / `verifySignature()` result proves only that
+a nanopublication is **internally self-consistent** and signed by the public key
+**embedded in the document itself**. It does **not** prove the nanopublication
+came from any particular person or service — the public key and the `signedBy`
+ORCID are self-asserted, and anyone can produce a fully valid nanopublication
+signed with their own key.
+
+To authenticate a signer, compare against a key/ORCID you trust out of band:
+
+```ts
+import { verifySignature } from '@nanopub/nanopub-js';
+
+const result = await verifySignature(trig, {
+  expectedPublicKey: trustedPublicKeyBase64, // base64 SPKI you already trust
+  expectedOrcid: 'https://orcid.org/0000-0002-1234-5678',
+});
+// result.valid === true only if the signature is valid AND matches the pins.
+```
+
+### Network requests target caller-supplied URLs (SSRF)
+
+`fetchNanopub(uri)`, `publish(server)`, and the `NanopubClient` `endpoints`
+accept arbitrary URLs and will request whatever you pass them. If any of those
+values can originate from untrusted input, your application is responsible for
+validating them — restrict the scheme to `https:` and block requests to
+loopback, link-local (`169.254.0.0/16`), and other internal address ranges to
+avoid server-side request forgery. All requests use a default 30s timeout
+(configurable via the `timeout` option) but no response-size cap.
+
 ## License
 
 This project is licensed under the [MIT License](./LICENSE).
