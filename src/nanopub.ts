@@ -6,7 +6,11 @@ import { sign as signRdf } from './sign/sign';
 import { getCryptoAdapter } from './sign/crypto';
 
 import { createNanopubGraphs } from './utils';
-import { DEFAULT_NANOPUB_URI, TEST_NANOPUB_REGISTRY_URL } from './constants';
+import {
+  DEFAULT_NANOPUB_URI,
+  TEST_NANOPUB_REGISTRY_URL,
+  DEFAULT_REQUEST_TIMEOUT_MS,
+} from './constants';
 import { RDF, XSD, NP, PROV } from './vocab';
 
 const { quad, literal } = DataFactory;
@@ -175,6 +179,14 @@ export class Nanopub implements NanopubData {
     const np = new Nanopub({ options });
 
     const quads = parse(rdf, format);
+    // parse() swallows errors and returns []. Distinguish a genuine empty
+    // document from a parse failure so malformed input fails loudly instead of
+    // silently producing an empty Nanopub.
+    if (rdf.trim().length > 0 && quads.length === 0) {
+      throw new Error(
+        `Failed to parse RDF as ${format}: no quads produced (malformed input or unsupported format).`,
+      );
+    }
     np.hydrateFromQuads(quads);
 
     np._rdf = rdf;
@@ -192,7 +204,7 @@ export class Nanopub implements NanopubData {
 
   async publish(
     server: string = TEST_NANOPUB_REGISTRY_URL,
-    opts?: { fetch?: Transport },
+    opts?: { fetch?: Transport; timeout?: number },
   ): Promise<{ uri: string; server: string; response: Response }> {
     // check if signed
     if (!this._rdf) {
@@ -213,6 +225,7 @@ export class Nanopub implements NanopubData {
       method: 'POST',
       headers: { 'Content-Type': 'application/trig' },
       body: rdf,
+      signal: AbortSignal.timeout(opts?.timeout ?? DEFAULT_REQUEST_TIMEOUT_MS),
     });
 
     if (!res.ok) {

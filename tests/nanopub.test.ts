@@ -233,12 +233,10 @@ describe('Nanopub class', () => {
       expect(npFromUnsigned.rdf()).toBe(unsignedTrig);
     });
 
-    it('handles invalid RDF gracefully', () => {
-      const np = NanopubClass.fromRdf('this is not rdf');
-
-      expect(np.assertion).toEqual([]);
-      expect(np.provenance).toEqual([]);
-      expect(np.pubinfo).toEqual([]);
+    it('throws on unparseable RDF instead of silently producing an empty nanopub', () => {
+      expect(() => NanopubClass.fromRdf('this is not rdf')).toThrow(
+        /Failed to parse RDF/,
+      );
     });
   });
 

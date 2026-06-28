@@ -1,4 +1,5 @@
 import { SparqlBindingValue, SparqlJsonResult, Transport } from "./types/types";
+import { DEFAULT_REQUEST_TIMEOUT_MS } from "./constants";
 
 const ENDPOINT_UUIDS: Record<string, string> = {
   findNanopubsWithText:
@@ -17,14 +18,25 @@ const ENDPOINT_UUIDS: Record<string, string> = {
 export class NanopubClient {
   endpoints: string[];
   private fetch: Transport;
+  private timeout: number;
 
-  constructor(config?: { endpoints?: string[]; fetch?: Transport }) {
+  constructor(config?: {
+    endpoints?: string[];
+    fetch?: Transport;
+    timeout?: number;
+  }) {
     this.endpoints = config?.endpoints ?? [
       'https://query.knowledgepixels.com/',
     ];
     // Bind to globalThis so a bare global fetch isn't called with the wrong
     // receiver (throws "Illegal invocation" in browsers).
     this.fetch = config?.fetch ?? globalThis.fetch.bind(globalThis);
+    this.timeout = config?.timeout ?? DEFAULT_REQUEST_TIMEOUT_MS;
+  }
+
+  /** AbortSignal that fires after the configured per-request timeout. */
+  private timeoutSignal(): AbortSignal {
+    return AbortSignal.timeout(this.timeout);
   }
 
   /** Fetch a nanopub by URI in the requested format */
@@ -41,7 +53,10 @@ export class NanopubClient {
     const accept =
       format === 'trig' ? 'application/trig' : 'application/ld+json';
 
-    const res = await this.fetch(uri, { headers: { Accept: accept } });
+    const res = await this.fetch(uri, {
+      headers: { Accept: accept },
+      signal: this.timeoutSignal(),
+    });
     if (!res.ok) {
       throw new Error(
         `Failed to fetch nanopub: ${res.status} ${res.statusText}`,
@@ -71,6 +86,7 @@ export class NanopubClient {
                 ? 'application/sparql-results+json'
                 : 'text/csv',
           },
+          signal: this.timeoutSignal(),
         });
   
         if (!res.ok) {
@@ -181,6 +197,7 @@ export class NanopubClient {
       try {
         const res = await this.fetch(url.toString(), {
           headers: { Accept: 'application/sparql-results+json' },
+          signal: this.timeoutSignal(),
         });
         if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
 
