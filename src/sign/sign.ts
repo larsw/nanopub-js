@@ -128,7 +128,10 @@ export async function sign(
     // Case C: replace the existing trusty URI with the detected base prefix so
     // the rest of the signing logic can treat it like a fresh placeholder.
     const existingTrustyUriNoSlash = existingTrustyUri.replace(/\/$/, '');
-    trig = trig.replace(new RegExp(existingTrustyUriNoSlash, 'g'), placeholderNoSlash);
+    // Literal string replacement (split/join), not a RegExp: this URI is
+    // attacker-controlled when re-signing untrusted input, so building a regex
+    // from it would allow regex injection / ReDoS.
+    trig = trig.split(existingTrustyUriNoSlash).join(placeholderNoSlash);
     const replacedQuads = parse(trig, 'trig');
     dataset = new Store(replacedQuads);
   }
