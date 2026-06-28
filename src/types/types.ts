@@ -1,4 +1,4 @@
-import type { Quad } from 'rdf-js';
+import type { Quad } from '@rdfjs/types';
 
 /**
  * The HTTP seam. A fetch-shaped function the library uses for every network

@@ -49,10 +49,7 @@
     "vitest": "^3.2.4"
   },
   "dependencies": {
-    "@rdfjs/data-model": "^2.1.1",
     "@rdfjs/types": "^2.0.1",
-    "n3": "^1.26.0",
-    "rdf-canonize": "^5.0.0",
-    "rdf-js": "^4.0.2"
+    "n3": "^1.26.0"
   }
 }

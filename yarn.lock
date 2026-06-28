@@ -482,7 +482,6 @@ __metadata:
   dependencies:
     "@eslint/js": "npm:^9.39.2"
     "@nanopub/nanopub-testsuite-connector-js": "npm:^1.0.0"
-    "@rdfjs/data-model": "npm:^2.1.1"
     "@rdfjs/types": "npm:^2.0.1"
     "@types/n3": "npm:^1"
     "@types/node": "npm:^24.9.1"
@@ -494,8 +493,6 @@ __metadata:
     happy-dom: "npm:^20.0.11"
     n3: "npm:^1.26.0"
     prettier: "npm:^3.7.4"
-    rdf-canonize: "npm:^5.0.0"
-    rdf-js: "npm:^4.0.2"
     typescript: "npm:^5.9.3"
     typescript-eslint: "npm:^8.53.0"
     vite: "npm:^7.2.7"
@@ -544,15 +541,6 @@ __metadata:
   version: 0.2.9
   resolution: "@pkgr/core@npm:0.2.9"
   checksum: 10c0/ac8e4e8138b1a7a4ac6282873aef7389c352f1f8b577b4850778f5182e4a39a5241facbe48361fec817f56d02b51691b383010843fb08b34a8e8ea3614688fd5
-  languageName: node
-  linkType: hard
-
-"@rdfjs/data-model@npm:^2.1.1":
-  version: 2.1.1
-  resolution: "@rdfjs/data-model@npm:2.1.1"
-  bin:
-    rdfjs-data-model-test: bin/test.js
-  checksum: 10c0/ed52a9b62892765f2f3b739052d6df57f3ab3057d4e2351b64224a4b741dd378857590500439ef719ad768fc978471d59173cd83be4be99efb5d5b88d39648ff
   languageName: node
   linkType: hard
 
@@ -3063,24 +3051,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"rdf-canonize@npm:^5.0.0":
-  version: 5.0.0
-  resolution: "rdf-canonize@npm:5.0.0"
-  dependencies:
-    setimmediate: "npm:^1.0.5"
-  checksum: 10c0/3d2811b43fe0890d15bffbbb74e62b4f890e649cd54ac989cbd11b334662012b852bdc96eda41bf620c125256965760208826895be1bbacc9f268c724f10303e
-  languageName: node
-  linkType: hard
-
-"rdf-js@npm:^4.0.2":
-  version: 4.0.2
-  resolution: "rdf-js@npm:4.0.2"
-  dependencies:
-    "@rdfjs/types": "npm:*"
-  checksum: 10c0/63840293d51b2fb56ab690ca5a5f890e2fcd08ae4c60d6f8b5893633147f6c48d77f607b1cf4404a9b91b3269073aa26d0187d3f1712e3599b50dba659259055
-  languageName: node
-  linkType: hard
-
 "readable-stream@npm:^4.0.0":
   version: 4.7.0
   resolution: "readable-stream@npm:4.7.0"
@@ -3262,13 +3232,6 @@ __metadata:
   bin:
     semver: bin/semver.js
   checksum: 10c0/5160b06975a38b11c1ab55950cb5b8a23db78df88275d3d8a42ccf1f29e55112ac995b3a26a522c36e3b5f76b0445f1eef70d696b8c7862a2b4303d7b0e7609e
-  languageName: node
-  linkType: hard
-
-"setimmediate@npm:^1.0.5":
-  version: 1.0.5
-  resolution: "setimmediate@npm:1.0.5"
-  checksum: 10c0/5bae81bfdbfbd0ce992893286d49c9693c82b1bcc00dcaaf3a09c8f428fdeacf4190c013598b81875dfac2b08a572422db7df779a99332d0fce186d15a3e4d49
   languageName: node
   linkType: hard
 
