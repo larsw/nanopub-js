@@ -1,4 +1,4 @@
-import { NanopubOptions, NanopubData } from './types/types';
+import { NanopubOptions, NanopubData, Transport } from './types/types';
 import { Quad, DataFactory } from 'n3';
 import { serialize, parse } from './serialize';
 import { verifySignature } from './sign/verify';
@@ -26,6 +26,7 @@ export class Nanopub implements NanopubData {
   };
   sourceUri?: string;
   private _rdf?: string;
+  private _fetch?: Transport;
 
   constructor(
     params: {
@@ -88,6 +89,8 @@ export class Nanopub implements NanopubData {
         email: options.email ?? '',
       };
     }
+
+    this._fetch = options?.fetch;
   }
 
   private hydrateFromQuads(quads: Quad[]): void {
@@ -189,6 +192,7 @@ export class Nanopub implements NanopubData {
 
   async publish(
     server: string = TEST_NANOPUB_REGISTRY_URL,
+    opts?: { fetch?: Transport },
   ): Promise<{ uri: string; server: string; response: Response }> {
     // check if signed
     if (!this._rdf) {
@@ -201,7 +205,11 @@ export class Nanopub implements NanopubData {
 
     const rdf = this.rdf();
 
-    const res = await fetch(server, {
+    // Precedence: method override > constructor option > global fetch.
+    const doFetch =
+      opts?.fetch ?? this._fetch ?? globalThis.fetch.bind(globalThis);
+
+    const res = await doFetch(server, {
       method: 'POST',
       headers: { 'Content-Type': 'application/trig' },
       body: rdf,

@@ -184,7 +184,7 @@ describe("NanopubClient (unit)", () => {
     });
 
     const client = new NanopubClient({ endpoints: ["https://mock.org/"] });
-    for await (const _ of client.findNanopubsWithText("test")) { /* drain */ }
+    for await (const row of client.findNanopubsWithText("test")) void row; // drain
 
     const url = fetchMock.mock.calls[0][0] as string;
     expect(url).toContain("/fulltext-search-on-labels");
@@ -198,7 +198,7 @@ describe("NanopubClient (unit)", () => {
     });
 
     const client = new NanopubClient({ endpoints: ["https://mock.org/"] });
-    for await (const _ of client.findNanopubsWithText("test", undefined, false)) { /* drain */ }
+    for await (const row of client.findNanopubsWithText("test", undefined, false)) void row; // drain
 
     const url = fetchMock.mock.calls[0][0] as string;
     expect(url).toContain("/fulltext-search-on-labels-all");

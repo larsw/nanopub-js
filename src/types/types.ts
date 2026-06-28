@@ -1,5 +1,15 @@
 import type { Quad } from 'rdf-js';
 
+/**
+ * The HTTP seam. A fetch-shaped function the library uses for every network
+ * call, so callers (and tests) can substitute their own. Defaults to the
+ * global `fetch`.
+ */
+export type Transport = (
+  url: string,
+  init?: RequestInit,
+) => Promise<Response>;
+
 export interface Profile {
   id: string;
   privateKey?: string;
@@ -17,6 +27,9 @@ export interface NanopubOptions {
   name?: string;
   orcid?: string;
   email?: string;
+
+  /** HTTP transport used by publish(). Defaults to the global fetch. */
+  fetch?: Transport;
 }
 
 export interface ValidationOptions {

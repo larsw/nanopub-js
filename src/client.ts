@@ -1,4 +1,4 @@
-import { SparqlBindingValue, SparqlJsonResult } from "./types/types";
+import { SparqlBindingValue, SparqlJsonResult, Transport } from "./types/types";
 
 const ENDPOINT_UUIDS: Record<string, string> = {
   findNanopubsWithText:
@@ -16,11 +16,15 @@ const ENDPOINT_UUIDS: Record<string, string> = {
 
 export class NanopubClient {
   endpoints: string[];
+  private fetch: Transport;
 
-  constructor(config?: { endpoints?: string[] }) {
+  constructor(config?: { endpoints?: string[]; fetch?: Transport }) {
     this.endpoints = config?.endpoints ?? [
       'https://query.knowledgepixels.com/',
     ];
+    // Bind to globalThis so a bare global fetch isn't called with the wrong
+    // receiver (throws "Illegal invocation" in browsers).
+    this.fetch = config?.fetch ?? globalThis.fetch.bind(globalThis);
   }
 
   /** Fetch a nanopub by URI in the requested format */
@@ -37,7 +41,7 @@ export class NanopubClient {
     const accept =
       format === 'trig' ? 'application/trig' : 'application/ld+json';
 
-    const res = await fetch(uri, { headers: { Accept: accept } });
+    const res = await this.fetch(uri, { headers: { Accept: accept } });
     if (!res.ok) {
       throw new Error(
         `Failed to fetch nanopub: ${res.status} ${res.statusText}`,
@@ -60,7 +64,7 @@ export class NanopubClient {
         const url = new URL(endpoint);
         url.searchParams.append('query', query);
   
-        const res = await fetch(url.toString(), {
+        const res = await this.fetch(url.toString(), {
           headers: {
             Accept:
               returnFormat === 'json'
@@ -175,7 +179,7 @@ export class NanopubClient {
       Object.entries(params).forEach(([k, v]) => url.searchParams.append(k, v));
 
       try {
-        const res = await fetch(url.toString(), {
+        const res = await this.fetch(url.toString(), {
           headers: { Accept: 'application/sparql-results+json' },
         });
         if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
